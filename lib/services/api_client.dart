@@ -109,8 +109,9 @@ class ApiClient {
       body: jsonEncode(skill.toJson()..remove('id')),
     );
     final body = await _decodeResponse(response);
-    if (response.statusCode != 201 || body is! Map<String, dynamic>)
+    if (response.statusCode != 201 || body is! Map<String, dynamic>) {
       throw ApiException(response.statusCode, 'Skill was not created');
+    }
     return Skill.fromJson(body);
   }
 
@@ -120,8 +121,9 @@ class ApiClient {
       headers: {'Accept': 'application/json'},
     );
     final body = await _decodeResponse(response);
-    if (body is! List)
+    if (body is! List) {
       throw const ApiException(500, 'Invalid experience response');
+    }
     return body
         .map((item) => Experience.fromJson(item as Map<String, dynamic>))
         .toList();
@@ -141,8 +143,9 @@ class ApiClient {
       body: jsonEncode(experience.toJson()..remove('id')),
     );
     final body = await _decodeResponse(response);
-    if (response.statusCode != 201 || body is! Map<String, dynamic>)
+    if (response.statusCode != 201 || body is! Map<String, dynamic>) {
       throw ApiException(response.statusCode, 'Experience was not created');
+    }
     return Experience.fromJson(body);
   }
 
