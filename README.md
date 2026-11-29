@@ -190,12 +190,11 @@ code, memasang Flutter, menjalankan code generation, membangun APK release, lalu
 mengunggah app-release.apk sebagai artifact GitHub Actions. Dengan dependency
 tersebut, artifact hanya dibuat dari kode yang sudah melewati pemeriksaan utama.
 
-Berkas *.g.dart harus tersedia ketika analyzer dan compiler bekerja karena
-berisi implementasi generated seperti fromJson dan toJson. Karena itu, pada
-proyek ini berkas generated tidak di-ignore dan disimpan di repository. Jika
-berkas tersebut di-ignore, CI masih dapat membuatnya ulang dengan
-build_runner, tetapi clone biasa atau proses analisis sebelum code generation
-dapat gagal atau tidak lengkap.
+Berkas *.g.dart berisi implementasi generated seperti fromJson dan toJson.
+Berkas ini tetap di-ignore agar source code generated tidak menjadi bagian dari
+perubahan manual. CI membuatnya ulang dengan build_runner sebelum analyzer,
+test, dan build APK dijalankan. analysis_options.yaml juga mengecualikan file
+generated agar analyzer hanya memeriksa source model yang ditulis langsung.
 
 
 ### AI Disclosure
