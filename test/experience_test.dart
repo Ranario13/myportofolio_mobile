@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/main.dart';
 
 void main() {
-  testWidgets('menambahkan experience dan menampilkan SnackBar sukses', (
+  testWidgets('membuka form experience tanpa meminta login', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -13,13 +12,7 @@ void main() {
     await tester.tap(experienceCard);
     await tester.pumpAndSettle();
 
-    final textFields = find.byType(TextFormField);
-    await tester.enterText(textFields.at(0), 'Mobile Developer Intern');
-    await tester.enterText(textFields.at(1), 'Developed Flutter applications');
-    await tester.enterText(textFields.at(2), 'Internship');
-    await tester.tap(find.text('Save'));
-    await tester.pump();
-
-    expect(find.text('Experience berhasil ditambahkan'), findsOneWidget);
+    expect(find.text('Add Experience'), findsOneWidget);
+    expect(find.text('Login untuk menambahkan project'), findsNothing);
   });
 }

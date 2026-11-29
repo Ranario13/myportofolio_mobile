@@ -11,7 +11,43 @@ direktori utama proyek:
 
 ```bash
 flutter pub get
-flutter run
+dart run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
+
+`API_BASE_URL` adalah URL root backend Django. Untuk Android Emulator, gunakan
+`http://10.0.2.2:8000`; untuk Chrome atau perangkat fisik, gunakan alamat host
+yang dapat diakses perangkat, misalnya `http://192.168.1.10:8000`.
+
+Jalankan backend Django terlebih dahulu:
+
+```bash
+python manage.py runserver
+```
+
+Backend harus menyediakan endpoint berikut:
+
+- `GET /api/v1/projects/`
+- `POST /api/v1/projects/`
+- `GET /api/v1/skills/`
+- `POST /api/v1/skills/`
+- `GET /api/v1/experiences/`
+- `POST /api/v1/experiences/`
+- `POST /api/v1/auth/token/`
+- `POST /api/v1/auth/logout/`
+
+Operasi GET bersifat publik. Operasi POST mengirim header `Authorization: Token
+<token>` dan hanya dapat dilakukan setelah login.
+
+Repository mobile: <https://github.com/Ranario13/myportofolio_mobile>
+
+Tambahkan URL repository backend Django yang telah di-deploy pada bagian ini
+sebelum pengumpulan tugas.
+
+Untuk membuat APK release secara lokal:
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://<backend-url>
 ```
 
 Untuk menjalankan widget test:
@@ -93,3 +129,83 @@ Bagian yang dibantu:
 - Analisis struktur proyek Flutter dan pencocokan implementasi dengan checklist Tugas 8.
 - Penerapan validasi pada formulir proyek, navigasi kartu dan drawer, serta konsistensi tema aplikasi.
 - Penambahan widget test untuk memverifikasi navigasi ke formulir dan validasi input kosong.
+
+## Tugas 9
+
+1. Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.
+
+@JsonSerializable membuat proses konversi antara objek Dart dan JSON menjadi
+terpusat di model, bukan tersebar di setiap widget atau service. Atribut
+FieldRename.snake penting karena nama field pada backend Django menggunakan
+snake_case, misalnya project_image_url dan proficiency_level, sedangkan
+konvensi penamaan di Dart menggunakan camelCase. Dengan begitu, model Dart tetap
+rapi tanpa mengubah format API.
+
+@JsonKey(includeToJson: false) digunakan untuk field yang hanya perlu dibaca
+dari response tetapi tidak boleh dikirim kembali saat membuat data baru, seperti
+ID atau field yang dibuat otomatis oleh server. Pendekatan ini mencegah bug
+ketika aplikasi mengirim id: null atau mencoba menimpa field otomatis saat
+melakukan POST. Pada model Experience, misalnya, started_at dibuat otomatis
+oleh Django sehingga seharusnya tidak menjadi tanggung jawab form mobile.
+
+
+2. Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?
+
+Future untuk request API diinisialisasi di initState() karena method tersebut
+dipanggil satu kali ketika State pertama kali dibuat. Jika Future dibuat langsung
+di dalam build(), setiap perubahan state atau rebuild dapat membuat request
+baru. Akibatnya, aplikasi bisa mengirim request berulang, menampilkan loading
+terus-menerus, atau menghasilkan perilaku yang sulit diprediksi.
+
+ApiClient melempar ApiException pada response non-2xx agar kegagalan tidak
+dianggap sebagai data kosong yang valid. UI dapat memeriksa statusCode,
+misalnya membedakan 401 untuk sesi yang kedaluwarsa dari 500 untuk masalah
+server. Dengan informasi tersebut, aplikasi dapat menghapus token, meminta
+login ulang, atau menampilkan pesan error yang sesuai.
+
+
+3. Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?
+
+SessionAuthentication menyimpan status login pada session dan cookie browser.
+Mekanisme ini cocok untuk website Django yang diakses melalui browser karena
+browser mengirimkan cookie session secara otomatis.
+
+TokenAuthentication menggunakan token yang dikirim secara eksplisit melalui
+header Authorization: Token <token>. Cara ini lebih sesuai untuk aplikasi
+Flutter karena aplikasi mobile tidak bergantung pada cookie browser. Backend
+tetap dapat mengaktifkan SessionAuthentication untuk kebutuhan website Django,
+sementara endpoint API digunakan oleh mobile dengan TokenAuthentication.
+
+
+4. Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?
+
+Job build menggunakan reusable workflow dari very_good_workflows untuk
+menjalankan pemeriksaan standar Flutter, seperti mengambil dependency,
+menjalankan code generation, formatting check, static analysis, dan test.
+Pemeriksaan ini membantu menemukan error Dart, masalah lint, serta test yang
+gagal sebelum perubahan digabungkan.
+
+Job build_apk berjalan setelah job build berhasil. Job ini mengambil source
+code, memasang Flutter, menjalankan code generation, membangun APK release, lalu
+mengunggah app-release.apk sebagai artifact GitHub Actions. Dengan dependency
+tersebut, artifact hanya dibuat dari kode yang sudah melewati pemeriksaan utama.
+
+Berkas *.g.dart berisi implementasi generated seperti fromJson dan toJson.
+Berkas ini tetap di-ignore agar source code generated tidak menjadi bagian dari
+perubahan manual. CI membuatnya ulang dengan build_runner sebelum analyzer,
+test, dan build APK dijalankan. analysis_options.yaml juga mengecualikan file
+generated agar analyzer hanya memeriksa source model yang ditulis langsung.
+
+
+### AI Disclosure
+
+Dalam pengerjaan Tugas 9, saya menggunakan Codex sebagai asisten diskusi dan
+pengerjaan untuk membantu memahami integrasi backend Flutter, autentikasi token,
+code generation JSON, serta workflow CI/CD.
+
+Bagian yang dibantu:
+
+- Analisis struktur proyek dan pencocokan implementasi dengan ketentuan Tugas 9.
+- Penerapan model JSON, ApiClient, autentikasi token, serta integrasi Project,
+  Skill, dan Experience.
+- Pembaruan workflow GitHub Actions, dokumentasi setup, dan jawaban reflektif.
