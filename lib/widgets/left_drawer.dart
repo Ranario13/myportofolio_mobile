@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/screens/portfolio_sections_screen.dart';
 import 'package:myportofolio_mobile/screens/skill_form.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/utils/auth_guard.dart';
@@ -88,6 +89,17 @@ class LeftDrawer extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.library_books_outlined),
+            title: const Text('Skills & Experience'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PortfolioSectionsScreen()),
+              );
+            },
           ),
           Consumer<AuthState>(
             builder: (context, authState, _) {

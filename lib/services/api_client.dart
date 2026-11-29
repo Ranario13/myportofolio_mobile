@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/skill.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 
 class ApiException implements Exception {
   final int statusCode;
@@ -85,6 +87,42 @@ class ApiClient {
     Project project, {
     required String token,
   }) => createSection(project, section: 'projects', token: token);
+
+  Future<List<Skill>> getSkills() async {
+    final response = await _client.get(_uri('/api/v1/skills/'), headers: {'Accept': 'application/json'});
+    final body = await _decodeResponse(response);
+    if (body is! List) throw const ApiException(500, 'Invalid skill response');
+    return body.map((item) => Skill.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  Future<Skill> createSkill(Skill skill, {required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/skills/'),
+      headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Token $token'},
+      body: jsonEncode(skill.toJson()..remove('id')),
+    );
+    final body = await _decodeResponse(response);
+    if (response.statusCode != 201 || body is! Map<String, dynamic>) throw ApiException(response.statusCode, 'Skill was not created');
+    return Skill.fromJson(body);
+  }
+
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client.get(_uri('/api/v1/experiences/'), headers: {'Accept': 'application/json'});
+    final body = await _decodeResponse(response);
+    if (body is! List) throw const ApiException(500, 'Invalid experience response');
+    return body.map((item) => Experience.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  Future<Experience> createExperience(Experience experience, {required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/experiences/'),
+      headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Token $token'},
+      body: jsonEncode(experience.toJson()..remove('id')),
+    );
+    final body = await _decodeResponse(response);
+    if (response.statusCode != 201 || body is! Map<String, dynamic>) throw ApiException(response.statusCode, 'Experience was not created');
+    return Experience.fromJson(body);
+  }
 
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
