@@ -10,7 +10,13 @@ class Skill {
   final String category;
   final int proficiencyLevel;
 
-  const Skill({this.id, required this.name, required this.description, required this.category, required this.proficiencyLevel});
+  const Skill({
+    this.id,
+    required this.name,
+    required this.description,
+    required this.category,
+    required this.proficiencyLevel,
+  });
 
   factory Skill.fromJson(Map<String, dynamic> json) => _$SkillFromJson(json);
   Map<String, dynamic> toJson() => _$SkillToJson(this);

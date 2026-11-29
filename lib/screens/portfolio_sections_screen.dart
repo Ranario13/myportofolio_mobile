@@ -8,7 +8,8 @@ class PortfolioSectionsScreen extends StatefulWidget {
   const PortfolioSectionsScreen({super.key});
 
   @override
-  State<PortfolioSectionsScreen> createState() => _PortfolioSectionsScreenState();
+  State<PortfolioSectionsScreen> createState() =>
+      _PortfolioSectionsScreenState();
 }
 
 class _PortfolioSectionsScreenState extends State<PortfolioSectionsScreen> {
@@ -48,11 +49,31 @@ class _PortfolioSectionsScreenState extends State<PortfolioSectionsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
-                const Text('Skills', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                ...data.$1.map((skill) => ListTile(title: Text(skill.name), subtitle: Text('${skill.category} • ${skill.proficiencyLevel}%\n${skill.description}'))),
+                const Text(
+                  'Skills',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+                ...data.$1.map(
+                  (skill) => ListTile(
+                    title: Text(skill.name),
+                    subtitle: Text(
+                      '${skill.category} • ${skill.proficiencyLevel}%\n${skill.description}',
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                const Text('Experience', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                ...data.$2.map((experience) => ListTile(title: Text(experience.title), subtitle: Text('${experience.category}\n${experience.description}'))),
+                const Text(
+                  'Experience',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+                ...data.$2.map(
+                  (experience) => ListTile(
+                    title: Text(experience.title),
+                    subtitle: Text(
+                      '${experience.category}\n${experience.description}',
+                    ),
+                  ),
+                ),
               ],
             ),
           );

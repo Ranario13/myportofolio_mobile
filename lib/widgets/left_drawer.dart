@@ -68,9 +68,7 @@ class LeftDrawer extends StatelessWidget {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const ProjectListScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const ProjectListScreen()),
               );
             },
           ),
@@ -97,7 +95,9 @@ class LeftDrawer extends StatelessWidget {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const PortfolioSectionsScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const PortfolioSectionsScreen(),
+                ),
               );
             },
           ),

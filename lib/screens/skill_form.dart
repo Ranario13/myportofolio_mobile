@@ -23,7 +23,13 @@ class _SkillFormPageState extends State<SkillFormPage> {
   String? _error;
 
   @override
-  void dispose() { _title.dispose(); _description.dispose(); _category.dispose(); _proficiency.dispose(); super.dispose(); }
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    _category.dispose();
+    _proficiency.dispose();
+    super.dispose();
+  }
 
   Future<void> _saveSkill() async {
     if (!_formKey.currentState!.validate()) {
@@ -33,24 +39,44 @@ class _SkillFormPageState extends State<SkillFormPage> {
     final auth = context.read<AuthState>();
     final token = auth.token;
     if (token == null) return;
-    setState(() { _submitting = true; _error = null; });
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
     try {
       final proficiency = int.tryParse(_proficiency.text.trim());
       if (proficiency == null || proficiency < 1 || proficiency > 100) {
         setState(() => _error = 'Proficiency harus berupa angka 1 sampai 100.');
         return;
       }
-      await context.read<ApiClient>().createSkill(Skill(name: _title.text.trim(), description: _description.text.trim(), category: _category.text.trim(), proficiencyLevel: proficiency), token: token);
+      await context.read<ApiClient>().createSkill(
+        Skill(
+          name: _title.text.trim(),
+          description: _description.text.trim(),
+          category: _category.text.trim(),
+          proficiencyLevel: proficiency,
+        ),
+        token: token,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Skill berhasil ditambahkan')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Skill berhasil ditambahkan')),
+      );
       _formKey.currentState!.reset();
     } on ApiException catch (error) {
       if (!mounted) return;
-      if (error.statusCode == 401) { await auth.logout(); _error = 'Sesi berakhir. Silakan login kembali.'; }
-      else { _error = 'Gagal menyimpan skill: ${error.message}'; }
+      if (error.statusCode == 401) {
+        await auth.logout();
+        _error = 'Sesi berakhir. Silakan login kembali.';
+      } else {
+        _error = 'Gagal menyimpan skill: ${error.message}';
+      }
       setState(() {});
-    } catch (_) { if (mounted) setState(() => _error = 'Tidak dapat terhubung ke server.'); }
-    finally { if (mounted) setState(() => _submitting = false); }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Tidak dapat terhubung ke server.');
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   String? _requiredValidator(String? value, String label) {
@@ -80,26 +106,40 @@ class _SkillFormPageState extends State<SkillFormPage> {
               _buildTextField(
                 label: 'Name',
                 hint: 'e.g. Flutter Development',
-                controller: _title, validator: (value) => _requiredValidator(value, 'Name'),
+                controller: _title,
+                validator: (value) => _requiredValidator(value, 'Name'),
               ),
               _buildTextField(
                 label: 'Description',
                 hint: 'Describe this skill',
                 maxLines: 4,
-                controller: _description, validator: (value) => _requiredValidator(value, 'Description'),
+                controller: _description,
+                validator: (value) => _requiredValidator(value, 'Description'),
               ),
               _buildTextField(
                 label: 'Category',
                 hint: 'frontend, backend, design, or softskill',
-                controller: _category, validator: (value) => _requiredValidator(value, 'Category'),
+                controller: _category,
+                validator: (value) => _requiredValidator(value, 'Category'),
               ),
-              _buildTextField(label: 'Proficiency (1-100)', hint: 'e.g. 80', controller: _proficiency, validator: (value) => _requiredValidator(value, 'Proficiency')),
-              if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              _buildTextField(
+                label: 'Proficiency (1-100)',
+                hint: 'e.g. 80',
+                controller: _proficiency,
+                validator: (value) => _requiredValidator(value, 'Proficiency'),
+              ),
+              if (_error != null)
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: ElevatedButton(
                   onPressed: _submitting ? null : _saveSkill,
-                  child: _submitting ? const CircularProgressIndicator() : const Text('Save'),
+                  child: _submitting
+                      ? const CircularProgressIndicator()
+                      : const Text('Save'),
                 ),
               ),
             ],

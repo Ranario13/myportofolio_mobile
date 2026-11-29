@@ -22,7 +22,12 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   String? _error;
 
   @override
-  void dispose() { _title.dispose(); _description.dispose(); _category.dispose(); super.dispose(); }
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    _category.dispose();
+    super.dispose();
+  }
 
   Future<void> _saveExperience() async {
     if (!_formKey.currentState!.validate()) {
@@ -33,19 +38,38 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     final auth = context.read<AuthState>();
     final token = auth.token;
     if (token == null) return;
-    setState(() { _submitting = true; _error = null; });
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
     try {
-      await context.read<ApiClient>().createExperience(Experience(title: _title.text.trim(), description: _description.text.trim(), category: _category.text.trim()), token: token);
+      await context.read<ApiClient>().createExperience(
+        Experience(
+          title: _title.text.trim(),
+          description: _description.text.trim(),
+          category: _category.text.trim(),
+        ),
+        token: token,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Experience berhasil ditambahkan')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Experience berhasil ditambahkan')),
+      );
       _formKey.currentState!.reset();
     } on ApiException catch (error) {
       if (!mounted) return;
-      if (error.statusCode == 401) { await auth.logout(); _error = 'Sesi berakhir. Silakan login kembali.'; }
-      else { _error = 'Gagal menyimpan experience: ${error.message}'; }
+      if (error.statusCode == 401) {
+        await auth.logout();
+        _error = 'Sesi berakhir. Silakan login kembali.';
+      } else {
+        _error = 'Gagal menyimpan experience: ${error.message}';
+      }
       setState(() {});
-    } catch (_) { if (mounted) setState(() => _error = 'Tidak dapat terhubung ke server.'); }
-    finally { if (mounted) setState(() => _submitting = false); }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Tidak dapat terhubung ke server.');
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   String? _requiredValidator(String? value, String label) {
@@ -75,25 +99,34 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
               _buildTextField(
                 label: 'Title',
                 hint: 'e.g. Mobile Developer Intern',
-                controller: _title, validator: (value) => _requiredValidator(value, 'Title'),
+                controller: _title,
+                validator: (value) => _requiredValidator(value, 'Title'),
               ),
               _buildTextField(
                 label: 'Description',
                 hint: 'Describe this experience',
                 maxLines: 4,
-                controller: _description, validator: (value) => _requiredValidator(value, 'Description'),
+                controller: _description,
+                validator: (value) => _requiredValidator(value, 'Description'),
               ),
               _buildTextField(
                 label: 'Category',
                 hint: 'e.g. Internship',
-                controller: _category, validator: (value) => _requiredValidator(value, 'Category'),
+                controller: _category,
+                validator: (value) => _requiredValidator(value, 'Category'),
               ),
-              if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              if (_error != null)
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: ElevatedButton(
                   onPressed: _submitting ? null : _saveExperience,
-                  child: _submitting ? const CircularProgressIndicator() : const Text('Save'),
+                  child: _submitting
+                      ? const CircularProgressIndicator()
+                      : const Text('Save'),
                 ),
               ),
             ],
