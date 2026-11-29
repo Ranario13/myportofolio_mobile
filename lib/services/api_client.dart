@@ -43,9 +43,9 @@ class ApiClient {
     return body;
   }
 
-  Future<List<Project>> getProjects() async {
+  Future<List<Project>> getSection(String section) async {
     final response = await _client.get(
-      _uri('/api/v1/projects/'),
+      _uri('/api/v1/$section/'),
       headers: {'Accept': 'application/json'},
     );
     final body = await _decodeResponse(response);
@@ -57,13 +57,16 @@ class ApiClient {
         .toList();
   }
 
-  Future<Project> createProject(
+  Future<List<Project>> getProjects() => getSection('projects');
+
+  Future<Project> createSection(
     Project project, {
+    required String section,
     required String token,
   }) async {
     final payload = project.toJson()..remove('id');
     final response = await _client.post(
-      _uri('/api/v1/projects/'),
+      _uri('/api/v1/$section/'),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
@@ -77,6 +80,11 @@ class ApiClient {
     }
     return Project.fromJson(body);
   }
+
+  Future<Project> createProject(
+    Project project, {
+    required String token,
+  }) => createSection(project, section: 'projects', token: token);
 
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
