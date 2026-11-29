@@ -8,8 +8,11 @@ class Experience {
   final String title;
   final String description;
   final String category;
+  final String? thumbnail;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
 
-  const Experience({this.id, required this.title, required this.description, required this.category});
+  const Experience({this.id, required this.title, required this.description, required this.category, this.thumbnail, this.startedAt, this.endedAt});
 
   factory Experience.fromJson(Map<String, dynamic> json) => _$ExperienceFromJson(json);
   Map<String, dynamic> toJson() => _$ExperienceToJson(this);

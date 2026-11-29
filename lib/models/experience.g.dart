@@ -6,6 +6,9 @@ Experience _$ExperienceFromJson(Map<String, dynamic> json) => Experience(
   title: json['title'] as String,
   description: json['description'] as String,
   category: json['category'] as String,
+  thumbnail: json['thumbnail'] as String?,
+  startedAt: json['started_at'] == null ? null : DateTime.parse(json['started_at'] as String),
+  endedAt: json['ended_at'] == null ? null : DateTime.parse(json['ended_at'] as String),
 );
 
 Map<String, dynamic> _$ExperienceToJson(Experience instance) => <String, dynamic>{
@@ -13,4 +16,7 @@ Map<String, dynamic> _$ExperienceToJson(Experience instance) => <String, dynamic
   'title': instance.title,
   'description': instance.description,
   'category': instance.category,
+  'thumbnail': instance.thumbnail,
+  'started_at': instance.startedAt?.toIso8601String(),
+  'ended_at': instance.endedAt?.toIso8601String(),
 };

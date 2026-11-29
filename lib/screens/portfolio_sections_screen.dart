@@ -49,7 +49,7 @@ class _PortfolioSectionsScreenState extends State<PortfolioSectionsScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 const Text('Skills', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                ...data.$1.map((skill) => ListTile(title: Text(skill.title), subtitle: Text('${skill.category}\n${skill.description}'))),
+                ...data.$1.map((skill) => ListTile(title: Text(skill.name), subtitle: Text('${skill.category} • ${skill.proficiencyLevel}%\n${skill.description}'))),
                 const SizedBox(height: 16),
                 const Text('Experience', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 ...data.$2.map((experience) => ListTile(title: Text(experience.title), subtitle: Text('${experience.category}\n${experience.description}'))),

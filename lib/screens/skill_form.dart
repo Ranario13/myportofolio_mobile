@@ -18,11 +18,12 @@ class _SkillFormPageState extends State<SkillFormPage> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _category = TextEditingController();
+  final _proficiency = TextEditingController();
   bool _submitting = false;
   String? _error;
 
   @override
-  void dispose() { _title.dispose(); _description.dispose(); _category.dispose(); super.dispose(); }
+  void dispose() { _title.dispose(); _description.dispose(); _category.dispose(); _proficiency.dispose(); super.dispose(); }
 
   Future<void> _saveSkill() async {
     if (!_formKey.currentState!.validate()) {
@@ -34,7 +35,12 @@ class _SkillFormPageState extends State<SkillFormPage> {
     if (token == null) return;
     setState(() { _submitting = true; _error = null; });
     try {
-      await context.read<ApiClient>().createSkill(Skill(title: _title.text.trim(), description: _description.text.trim(), category: _category.text.trim()), token: token);
+      final proficiency = int.tryParse(_proficiency.text.trim());
+      if (proficiency == null || proficiency < 1 || proficiency > 100) {
+        setState(() => _error = 'Proficiency harus berupa angka 1 sampai 100.');
+        return;
+      }
+      await context.read<ApiClient>().createSkill(Skill(name: _title.text.trim(), description: _description.text.trim(), category: _category.text.trim(), proficiencyLevel: proficiency), token: token);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Skill berhasil ditambahkan')));
       _formKey.currentState!.reset();
@@ -72,9 +78,9 @@ class _SkillFormPageState extends State<SkillFormPage> {
           child: Column(
             children: [
               _buildTextField(
-                label: 'Title',
+                label: 'Name',
                 hint: 'e.g. Flutter Development',
-                controller: _title, validator: (value) => _requiredValidator(value, 'Title'),
+                controller: _title, validator: (value) => _requiredValidator(value, 'Name'),
               ),
               _buildTextField(
                 label: 'Description',
@@ -84,9 +90,10 @@ class _SkillFormPageState extends State<SkillFormPage> {
               ),
               _buildTextField(
                 label: 'Category',
-                hint: 'e.g. Programming Language',
+                hint: 'frontend, backend, design, or softskill',
                 controller: _category, validator: (value) => _requiredValidator(value, 'Category'),
               ),
+              _buildTextField(label: 'Proficiency (1-100)', hint: 'e.g. 80', controller: _proficiency, validator: (value) => _requiredValidator(value, 'Proficiency')),
               if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               Padding(
                 padding: const EdgeInsets.all(8),
