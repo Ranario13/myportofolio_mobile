@@ -33,9 +33,6 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Generated json_serializable files
-**/*.g.dart
-
 # Symbolication related
 app.*.symbols
 
